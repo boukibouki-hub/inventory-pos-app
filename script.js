@@ -3284,3 +3284,79 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addToggle);
   else addToggle();
 })();
+
+/* ===== تبويبات سفلية عائمة بأيقونات متحركة — Bottom bubble navigation ===== */
+(function () {
+  var ICONS = {
+    dashboard: '📊', movements: '🚚', stock: '📦', daily: '✅',
+    notifications: '🔔', reports: '📄', messages: '💬', master: '🗂️', audit: '🛡️'
+  };
+  var SHORT = {
+    dashboard: 'الرئيسية', movements: 'الحركة', stock: 'المخزون', daily: 'الحضور',
+    notifications: 'التنبيهات', reports: 'التقارير', messages: 'الرسائل', master: 'البيانات', audit: 'التدقيق'
+  };
+  var bar = null, bubble = null, lastKey = '';
+  function build() {
+    var shell = document.getElementById('app-shell');
+    var sideBtns = document.querySelectorAll('#sidebar-nav [data-nav]');
+    if (!shell || shell.hidden || !sideBtns.length) {
+      if (bar) bar.style.display = 'none';
+      return;
+    }
+    var items = [];
+    sideBtns.forEach(function (b) {
+      var badge = b.querySelector('.nav-count');
+      items.push({
+        id: b.getAttribute('data-nav'),
+        active: b.classList.contains('active'),
+        badge: badge ? badge.textContent.trim() : ''
+      });
+    });
+    var key = items.map(function (i) { return i.id + (i.active ? '*' : '') + i.badge; }).join('|');
+    if (!bar) {
+      bar = document.createElement('nav');
+      bar.id = 'bottom-nav';
+      bar.setAttribute('aria-label', 'خدمات التطبيق');
+      document.body.appendChild(bar);
+    }
+    bar.style.display = 'flex';
+    if (key === lastKey && bar.children.length) { moveBubble(); return; }
+    lastKey = key;
+    bar.innerHTML = '<span class="bn-bubble"></span>' + items.map(function (i) {
+      return '<button type="button" class="bn-item' + (i.active ? ' active' : '') + '" data-bn="' + i.id + '">' +
+        '<span class="bn-icon">' + (ICONS[i.id] || '🍌') + '</span>' +
+        '<span class="bn-label">' + (SHORT[i.id] || i.id) + '</span>' +
+        (i.badge && i.badge !== '0' ? '<span class="bn-badge">' + i.badge + '</span>' : '') +
+        '</button>';
+    }).join('');
+    bubble = bar.querySelector('.bn-bubble');
+    bar.querySelectorAll('[data-bn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = document.querySelector('#sidebar-nav [data-nav="' + btn.getAttribute('data-bn') + '"]');
+        if (target) target.click();
+        setTimeout(build, 60);
+      });
+    });
+    requestAnimationFrame(moveBubble);
+  }
+  function moveBubble() {
+    if (!bar || !bubble) return;
+    var active = bar.querySelector('.bn-item.active');
+    if (!active) { bubble.style.opacity = '0'; return; }
+    bubble.style.opacity = '1';
+    bubble.style.left = active.offsetLeft + 'px';
+    bubble.style.width = active.offsetWidth + 'px';
+  }
+  var obs = new MutationObserver(function () { build(); });
+  function start() {
+    var nav = document.getElementById('sidebar-nav');
+    var shell = document.getElementById('app-shell');
+    if (nav) obs.observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    if (shell) obs.observe(shell, { attributes: true, attributeFilter: ['hidden'] });
+    window.addEventListener('resize', moveBubble);
+    build();
+    setInterval(build, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
