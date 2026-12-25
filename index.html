@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مخزون | إدارة المخزون وحركة البضائع</title>
+    <meta
+      name="description"
+      content="تطبيق ويب عربي متكامل لإدارة المخزون وحركة البضائع بين الإدارة المركزية ونقاط البيع مع دعم العمل دون اتصال والمزامنة التلقائية عبر Supabase."
+    />
+    <meta property="og:title" content="مخزون | إدارة المخزون وحركة البضائع" />
+    <meta
+      property="og:description"
+      content="إدارة المخزون، الاستلام، المبيعات، التحويلات بين نقاط البيع، تكاليف التفريغ، والتقارير المالية بصلاحيات صارمة ودعم العمل دون اتصال."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <section id="auth-view" class="auth-view" aria-label="تسجيل الدخول">
+      <div class="auth-shell">
+        <aside class="auth-panel-brand">
+          <div class="brand-lockup-auth">
+            <svg class="brand-mark-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="8" fill="#0F766E" />
+              <path d="M9 14L18 9L27 14V22L18 27L9 22V14Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+              <path d="M9 14L18 19L27 14" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+              <path d="M18 19V27" stroke="#FFFFFF" stroke-width="2" />
+            </svg>
+            <span class="brand-title-auth">مخزون</span>
+          </div>
+          <h1 class="auth-headline">إدارة المخزون وحركة البضائع بين الإدارة المركزية ونقاط البيع</h1>
+          <p class="auth-summary">
+            منصة عمليات عربية تعمل دون اتصال وتزامن تلقائياً مع قاعدة بيانات Supabase عند عودة الشبكة، مع فصل كامل للبيانات غير المؤكدة وسجل تدقيق شامل لكل تعديل.
+          </p>
+          <dl class="auth-facts">
+            <div>
+              <dt>العمل دون اتصال</dt>
+              <dd>حفظ محلي فوري ومزامنة تلقائية عند توفر الاتصال</dd>
+            </div>
+            <div>
+              <dt>سرية المسودات</dt>
+              <dd>البيانات غير المؤكدة مخفية عن الإدارة والزوار عبر RLS</dd>
+            </div>
+            <div>
+              <dt>ملفات سنوية مستقلة</dt>
+              <dd>أرصدة افتتاحية وحركات مفصولة لكل سنة مالية</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <main class="auth-panel-form">
+          <div class="auth-card">
+            <h2 class="auth-form-title">تسجيل الدخول</h2>
+            <p class="auth-form-sub">أدخل بيانات حسابك في Supabase أو اختر وضع المعاينة المحلي لتجربة الصلاحيات.</p>
+
+            <div id="auth-error" class="inline-alert alert-danger" role="alert" hidden></div>
+
+            <form id="login-form" class="stack-form" novalidate>
+              <div class="field">
+                <label for="login-email">البريد الإلكتروني</label>
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  autocomplete="username"
+                  placeholder="name@company.com"
+                  required
+                  dir="ltr"
+                />
+              </div>
+              <div class="field">
+                <label for="login-password">كلمة المرور</label>
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="••••••••"
+                  required
+                  dir="ltr"
+                />
+              </div>
+              <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">
+                دخول عبر Supabase
+              </button>
+            </form>
+
+            <div class="auth-divider"><span>أو الدخول في وضع المعاينة المحلي (بيانات تجريبية)</span></div>
+
+            <div class="demo-role-grid">
+              <button type="button" class="btn btn-secondary btn-block demo-login-btn" data-demo-role="admin">
+                معاينة كمدير النظام
+              </button>
+              <button type="button" class="btn btn-secondary btn-block demo-login-btn" data-demo-role="pos_jeddah">
+                معاينة كمسؤول نقطة جدة
+              </button>
+              <button type="button" class="btn btn-secondary btn-block demo-login-btn" data-demo-role="pos_riyadh">
+                معاينة كمسؤول نقطة الرياض
+              </button>
+              <button type="button" class="btn btn-secondary btn-block demo-login-btn" data-demo-role="visitor">
+                معاينة كزائر (قراءة فقط)
+              </button>
+            </div>
+
+            <p class="auth-foot-note">
+              الخادم: <span class="mono-inline" dir="ltr">puyzumcdsuylfsxieswi.supabase.co</span> · مفتاح النشر العام فقط.
+            </p>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- واجهة التطبيق الرئيسية -->
+    <div id="app-shell" class="app-shell" hidden>
+      <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="القائمة الجانبية">
+        <div class="sidebar-brand">
+          <svg class="brand-mark-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="8" fill="#0F766E" />
+            <path d="M9 14L18 9L27 14V22L18 27L9 22V14Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+            <path d="M9 14L18 19L27 14" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+            <path d="M18 19V27" stroke="#FFFFFF" stroke-width="2" />
+          </svg>
+          <span class="sidebar-brand-title">مخزون</span>
+          <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="إغلاق القائمة">
+            ✕
+          </button>
+        </div>
+
+        <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+        <div class="sidebar-footer">
+          <div class="user-summary">
+            <div id="user-avatar" class="user-avatar" aria-hidden="true">م</div>
+            <div class="user-meta">
+              <div id="user-name" class="user-name">المستخدم</div>
+              <div id="user-role-label" class="user-role-label">الدور</div>
+            </div>
+          </div>
+          <div id="mode-indicator-text" class="sidebar-mode-note"></div>
+          <button type="button" id="logout-btn" class="btn btn-ghost btn-block btn-sm">
+            تسجيل الخروج
+          </button>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar-start">
+            <button type="button" id="menu-toggle-btn" class="icon-btn mobile-only" aria-label="فتح القائمة">
+              ☰
+            </button>
+            <div class="breadcrumb">
+              <span class="breadcrumb-root">مخزون</span>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <h1 id="page-title" class="page-title">لوحة التحكم</h1>
+            </div>
+          </div>
+
+          <div class="topbar-end">
+            <label class="year-picker-wrap" aria-label="السنة المالية">
+              <span class="year-picker-label">السنة:</span>
+              <select id="fiscal-year-select" class="topbar-select"></select>
+            </label>
+
+            <button
+              type="button"
+              id="sync-status-btn"
+              class="sync-btn"
+              title="حالة الاتصال والمزامنة"
+              aria-label="حالة الاتصال والمزامنة"
+            >
+              <span id="sync-status-text">متصل</span>
+              <span id="sync-pending-count" class="sync-pending-num" hidden>0</span>
+            </button>
+
+            <button type="button" id="primary-action-btn" class="btn btn-primary btn-sm whitespace-nowrap" hidden>
+              إضافة حركة
+            </button>
+          </div>
+        </header>
+
+        <main id="content-area" class="content-area" tabindex="-1"></main>
+      </div>
+    </div>
+
+    <!-- نافذة منبثقة عامة -->
+    <dialog id="app-modal" class="app-modal" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-surface">
+        <div class="modal-header">
+          <h2 id="modal-title" class="modal-title"></h2>
+          <button type="button" id="modal-close-btn" class="icon-btn" aria-label="إغلاق النافذة">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </dialog>
+
+    <!-- حاوية الطباعة للتقارير PDF -->
+    <div id="print-area" class="print-area" aria-hidden="true"></div>
+
+    <!-- مكتبة Supabase من CDN (بدون أي build step) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./script.js"></script>
+  </body>
+</html>
