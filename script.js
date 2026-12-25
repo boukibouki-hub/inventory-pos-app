@@ -3219,3 +3219,68 @@
     boot();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* ===== أصوات نقر وحركة ثلاثية الأبعاد — Vivid UI effects ===== */
+(function () {
+  var soundOn = true;
+  var ctx = null;
+  function click(freq, dur, gainVal) {
+    if (!soundOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = freq || 660;
+      g.gain.setValueAtTime(gainVal || 0.06, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.09));
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + (dur || 0.09));
+    } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('button, .nav-item, .seg-tab, a');
+    if (!btn) return;
+    click(btn.classList.contains('btn-primary') ? 880 : 620, 0.09, 0.055);
+    if (btn.classList.contains('btn')) {
+      var r = btn.getBoundingClientRect(), rip = document.createElement('span');
+      rip.className = 'ripple';
+      var size = Math.max(r.width, r.height);
+      rip.style.width = rip.style.height = size + 'px';
+      rip.style.left = (e.clientX - r.left - size / 2) + 'px';
+      rip.style.top = (e.clientY - r.top - size / 2) + 'px';
+      btn.appendChild(rip);
+      setTimeout(function () { rip.remove(); }, 600);
+    }
+  }, true);
+  document.addEventListener('change', function (e) {
+    if (e.target.matches('select, input[type="checkbox"]')) click(520, 0.07, 0.04);
+  }, true);
+  // إمالة ثلاثية الأبعاد تتبع المؤشر على البطاقات
+  document.addEventListener('mousemove', function (e) {
+    var card = e.target.closest('.kpi-cell, .auth-card');
+    if (!card) return;
+    var r = card.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width - 0.5;
+    var y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = 'perspective(800px) rotateY(' + (x * 7) + 'deg) rotateX(' + (-y * 7) + 'deg) translateY(-4px)';
+  });
+  document.addEventListener('mouseout', function (e) {
+    var card = e.target.closest && e.target.closest('.kpi-cell, .auth-card');
+    if (card) card.style.transform = '';
+  });
+  // زر كتم الصوت
+  function addToggle() {
+    if (document.getElementById('sound-toggle')) return;
+    var b = document.createElement('button');
+    b.id = 'sound-toggle'; b.type = 'button'; b.textContent = '🔊';
+    b.title = 'صوت النقر'; b.setAttribute('aria-label', 'تشغيل أو كتم صوت النقر');
+    b.addEventListener('click', function () {
+      soundOn = !soundOn;
+      b.textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) click(880, 0.1, 0.06);
+    });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addToggle);
+  else addToggle();
+})();
